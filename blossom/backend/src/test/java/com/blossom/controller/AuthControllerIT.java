@@ -1,6 +1,7 @@
 package com.blossom.controller;
 
 import com.blossom.AbstractIntegrationTest;
+import com.blossom.TestTokens;
 import com.blossom.model.Role;
 import com.blossom.model.User;
 import com.blossom.repository.UserRepository;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,12 +19,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Contrato HTTP del registro y el login. */
 @AutoConfigureMockMvc
+@Import(TestTokens.class)
 class AuthControllerIT extends AbstractIntegrationTest {
 
     @Autowired
@@ -36,6 +40,9 @@ class AuthControllerIT extends AbstractIntegrationTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private TestTokens tokens;
 
     @BeforeEach
     void setUp() {
@@ -71,10 +78,13 @@ class AuthControllerIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(registerBody())))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.email").value("new@blossom.test"))
-                .andExpect(jsonPath("$.fullName").value("New User"))
-                .andExpect(jsonPath("$.roles[0]").value(Role.USER));
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.expiresInSeconds").value(3600))
+                .andExpect(jsonPath("$.user.id").exists())
+                .andExpect(jsonPath("$.user.email").value("new@blossom.test"))
+                .andExpect(jsonPath("$.user.fullName").value("New User"))
+                .andExpect(jsonPath("$.user.roles[0]").value(Role.USER));
     }
 
     @Test
@@ -171,8 +181,9 @@ class AuthControllerIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(loginBody("existing@blossom.test", "secret123"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("existing@blossom.test"))
-                .andExpect(jsonPath("$.fullName").value("Existing User"));
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.user.email").value("existing@blossom.test"))
+                .andExpect(jsonPath("$.user.fullName").value("Existing User"));
     }
 
     @Test
@@ -214,7 +225,7 @@ class AuthControllerIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(loginBody("Existing@BLOSSOM.test", "secret123"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("existing@blossom.test"));
+                .andExpect(jsonPath("$.user.email").value("existing@blossom.test"));
     }
 
     @Test
@@ -238,6 +249,32 @@ class AuthControllerIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(loginBody("new@blossom.test", "secret123"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.roles[0]").value(Role.USER));
+                .andExpect(jsonPath("$.user.roles[0]").value(Role.USER));
+    }
+
+    // --- sesion actual ---
+
+    @Test
+    void meReturnsTheUserBehindTheToken() throws Exception {
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", tokens.bearerFor("existing@blossom.test", Role.USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("existing@blossom.test"))
+                .andExpect(jsonPath("$.fullName").value("Existing User"));
+    }
+
+    @Test
+    void theTokenFromLoginWorksAgainstMe() throws Exception {
+        String response = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(loginBody("existing@blossom.test", "secret123"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        String token = objectMapper.readTree(response).get("accessToken").asText();
+
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("existing@blossom.test"));
     }
 }

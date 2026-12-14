@@ -1,6 +1,7 @@
 package com.blossom.controller;
 
 import com.blossom.AbstractIntegrationTest;
+import com.blossom.TestTokens;
 import com.blossom.model.Product;
 import com.blossom.repository.ProductRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,9 +9,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -30,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * JSON y validacion de @Valid.
  */
 @AutoConfigureMockMvc
+@Import(TestTokens.class)
 class ProductControllerIT extends AbstractIntegrationTest {
 
     @Autowired
@@ -40,6 +42,9 @@ class ProductControllerIT extends AbstractIntegrationTest {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private TestTokens tokens;
 
     private Long cleanCodeId;
 
@@ -154,6 +159,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
     @Test
     void createsProductAndReturns201WithLocation() throws Exception {
         mockMvc.perform(post("/api/products")
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(validBody())))
                 .andExpect(status().isCreated())
@@ -171,6 +177,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
         body.put("name", "  ");
 
         mockMvc.perform(post("/api/products")
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body)))
                 .andExpect(status().isBadRequest())
@@ -185,6 +192,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
         body.put("stock", -1);
 
         mockMvc.perform(post("/api/products")
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body)))
                 .andExpect(status().isBadRequest())
@@ -195,6 +203,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
     @Test
     void rejectsMissingRequiredFields() throws Exception {
         mockMvc.perform(post("/api/products")
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
@@ -207,6 +216,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
     @Test
     void rejectsMalformedJsonWith400() throws Exception {
         mockMvc.perform(post("/api/products")
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ not json"))
                 .andExpect(status().isBadRequest())
@@ -222,6 +232,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
         body.put("price", "45.00");
 
         mockMvc.perform(put("/api/products/{id}", cleanCodeId)
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body)))
                 .andExpect(status().isOk())
@@ -236,6 +247,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
     @Test
     void returns404WhenUpdatingUnknownProduct() throws Exception {
         mockMvc.perform(put("/api/products/{id}", 999999)
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(validBody())))
                 .andExpect(status().isNotFound());
@@ -247,6 +259,7 @@ class ProductControllerIT extends AbstractIntegrationTest {
         body.put("category", "");
 
         mockMvc.perform(put("/api/products/{id}", cleanCodeId)
+                        .header("Authorization", tokens.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(body)))
                 .andExpect(status().isBadRequest())
@@ -257,7 +270,8 @@ class ProductControllerIT extends AbstractIntegrationTest {
 
     @Test
     void deletesAnExistingProductAndReturns204() throws Exception {
-        mockMvc.perform(delete("/api/products/{id}", cleanCodeId))
+        mockMvc.perform(delete("/api/products/{id}", cleanCodeId)
+                        .header("Authorization", tokens.admin()))
                 .andExpect(status().isNoContent());
 
         assertThat(productRepository.existsById(cleanCodeId)).isFalse();
@@ -266,7 +280,8 @@ class ProductControllerIT extends AbstractIntegrationTest {
 
     @Test
     void returns404WhenDeletingUnknownProduct() throws Exception {
-        mockMvc.perform(delete("/api/products/{id}", 999999))
+        mockMvc.perform(delete("/api/products/{id}", 999999)
+                        .header("Authorization", tokens.admin()))
                 .andExpect(status().isNotFound());
     }
 }

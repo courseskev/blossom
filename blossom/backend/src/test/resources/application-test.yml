@@ -16,3 +16,7 @@ logging:
 app:
   cors:
     allowed-origins: http://localhost:5173
+
+  jwt:
+    secret: clave-de-pruebas-hs256-con-mas-de-32-caracteres
+    expiration: PT1H
