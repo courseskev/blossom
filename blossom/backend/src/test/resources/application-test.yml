@@ -12,3 +12,7 @@ logging:
   level:
     com.blossom: DEBUG
     org.testcontainers: INFO
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173

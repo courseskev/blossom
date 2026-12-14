@@ -29,3 +29,8 @@ springdoc:
 logging:
   level:
     com.blossom: DEBUG
+
+app:
+  cors:
+    # Vite en desarrollo; en Docker se sobrescribe con APP_CORS_ALLOWED_ORIGINS.
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
