@@ -3,10 +3,9 @@
 API de comercio electrónico construida con **Java 21 + Spring Boot 3.5** y **PostgreSQL**, con
 gestión de catálogo, autenticación por JWT y pedidos con dos canales de entrega.
 
-> **Estado del proyecto.** El backend está completo y probado: **127 tests** y **93% de cobertura
-> de instrucciones** (82% de ramas), verificado por el build. **El frontend en React todavía no
-> está implementado**: la API se explora y se prueba desde Swagger UI. El apartado *Pendiente*, al
-> final, detalla qué falta y por qué.
+> **Estado del proyecto.** Backend y frontend funcionando de punta a punta: **127 tests** en el
+> backend (93% de cobertura de instrucciones, verificada por el build) y **43** en el frontend.
+> El apartado *Pendiente*, al final, detalla lo que queda fuera.
 
 ---
 
@@ -24,15 +23,27 @@ gestión de catálogo, autenticación por JWT y pedidos con dos canales de entre
 cd blossom
 docker compose up -d
 
-# 2. Backend
+# 2. Backend (una terminal)
 cd backend
 mvn spring-boot:run
+
+# 3. Frontend (otra terminal)
+cd frontend
+npm install
+npm run dev
 ```
 
-La API queda en `http://localhost:8080` y la documentación interactiva en
-**http://localhost:8080/swagger-ui.html**.
+| | URL |
+|---|---|
+| Aplicación | **http://localhost:5173** |
+| API | http://localhost:8080 |
+| Documentación interactiva | http://localhost:8080/swagger-ui.html |
 
-Al arrancar, Flyway crea el esquema y siembra 15 productos de ejemplo en tres categorías.
+Al arrancar, Flyway crea el esquema y siembra 15 productos de ejemplo en tres categorías. No hay
+cuentas: la primera se crea desde la propia aplicación.
+
+> Si el puerto 5173 está ocupado, Vite usa el 5174, que también está permitido por CORS. Para
+> cualquier otro puerto hay que añadirlo a `APP_CORS_ALLOWED_ORIGINS`.
 
 ### Configuración opcional
 
@@ -49,7 +60,7 @@ cp .env.example .env   # y ajuste lo que necesite
 | `APP_JWT_SECRET` | *(vacío)* | Clave de firma. Sin ella se genera una aleatoria por ejecución y los tokens no sobreviven a un reinicio |
 | `APP_JWT_EXPIRATION` | `PT8H` | Vigencia del token |
 | `APP_SHIPPING_COST` | `4.99` | Cargo de envío de los pedidos a domicilio |
-| `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:4173` | Orígenes permitidos |
+| `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,5174,4173` | Orígenes permitidos |
 
 **No hay cuentas preexistentes.** El primer usuario se crea desde `POST /api/auth/register` y
 recibe `ROLE_USER`, suficiente para comprar y consultar su historial. Para administrar el catálogo
@@ -61,6 +72,9 @@ hace falta un `ROLE_ADMIN`, que se crea con las variables `APP_ADMIN_*`.
 cd backend
 mvn verify                           # unitarios + integración + comprobación de cobertura
 open target/site/jacoco/index.html   # informe detallado
+
+cd ../frontend
+npm test                             # Vitest + React Testing Library
 ```
 
 El build **falla si la cobertura baja del 80%** en instrucciones o ramas (`jacoco:check`), de modo
@@ -228,6 +242,27 @@ producto sube de precio mañana, el historial debe seguir mostrando lo que el cl
 - **Ninguna credencial vive en el repositorio.** Sin `APP_JWT_SECRET` se genera una clave aleatoria
   por ejecución, y la cuenta de administrador se crea desde variables de entorno.
 
+### Una sola fuente para el discriminador de entrega
+
+El frontend no escribe `"SHIPPED"` ni `"PICKUP"` en ningún componente. `src/api/contracts.js`
+declara los valores, el campo propio de cada canal, su validación y el constructor del cuerpo de la
+petición:
+
+```js
+buildOrderPayload('SHIPPED', { deliveryValue: 'Calle 1', items })
+// → { deliveryType: 'SHIPPED', shippingAddress: 'Calle 1', items: [...] }
+```
+
+El formulario de compra pregunta al contrato qué campo pedir y cómo validarlo, en lugar de decidirlo
+con condicionales propios; el historial lee el dato de cada pedido con `deliveryDetailOf(order)`. Si
+el backend cambiara el discriminador, solo habría que tocar ese archivo — y hay un test que fija los
+valores exactos que el backend acepta, de modo que la divergencia se detecta al ejecutar los tests y
+no en producción.
+
+Antes de construir ninguna pantalla se validó el contrato contra el backend real: enviar un pedido
+de cada tipo con el cuerpo que genera `buildOrderPayload` y comprobar que el historial los devuelve
+con su `deliveryType`.
+
 ### Esquema versionado
 
 Flyway con `ddl-auto: validate`: Hibernate no crea ni modifica nada, solo comprueba que el mapeo
@@ -269,8 +304,8 @@ acumulando ambas suites en un único `exec`.
 
 Lo siguiente queda fuera de esta entrega por tiempo, no por decisión de diseño:
 
-- **Frontend en React.** No está implementado. El contrato de la API está publicado en
-  `/v3/api-docs`, y el discriminador `deliveryType` está pensado para consumirse desde una única
-  constante compartida en el cliente.
-- **Dockerfile del backend y `docker compose` completo.** Hoy el compose solo levanta PostgreSQL.
+- **Dockerfile del backend y del frontend.** Hoy el compose solo levanta PostgreSQL; backend y
+  frontend se arrancan a mano.
+- **Pantalla de administración del catálogo.** Los endpoints de alta, modificación y baja existen y
+  están probados, pero solo se usan desde Swagger: la aplicación web es la del comprador.
 - **Vídeo de demostración**, que se añadirá a este README.
