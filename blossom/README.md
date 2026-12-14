@@ -314,11 +314,16 @@ pasaba en verde ejecutando solo los unitarios. Se añadió `maven-failsafe-plugi
 acumulando ambas suites en un único `exec`.
 
 ---
+Demo
 
+
+https://github.com/user-attachments/assets/dff57ffb-9b4c-40fb-a31b-22fdb5c91049
+
+
+---
 ## Pendiente
 
 Lo siguiente queda fuera de esta entrega por tiempo, no por decisión de diseño:
 
 - **Pantalla de administración del catálogo.** Los endpoints de alta, modificación y baja existen y
-  están probados, pero solo se usan desde Swagger: la aplicación web es la del comprador.
-- **Vídeo de demostración**, que se añadirá a este README.
+  están probados, pero solo se usan desde Swagger: la aplicación web es la del comprador
