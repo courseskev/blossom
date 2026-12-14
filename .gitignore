@@ -1,0 +1,37 @@
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+
+# Node / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+coverage/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Documentos de trabajo (enunciado, plan, notas)
+docs/
