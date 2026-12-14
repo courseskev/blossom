@@ -5,7 +5,7 @@ gestión de catálogo, autenticación por JWT y pedidos con dos canales de entre
 
 > **Estado del proyecto.** Backend y frontend funcionando de punta a punta: **127 tests** en el
 > backend (93% de cobertura de instrucciones, verificada por el build) y **43** en el frontend.
-> El apartado *Pendiente*, al final, detalla lo que queda fuera.
+> El apartado _Pendiente_, al final, detalla lo que queda fuera.
 
 > **Respuestas teóricas.** Las cuatro preguntas del enunciado están respondidas en
 > [RESPUESTAS.md](RESPUESTAS.md) (español) y [ANSWERS.md](ANSWERS.md) (inglés).
@@ -23,10 +23,10 @@ cd blossom
 docker compose up --build
 ```
 
-| | URL |
-|---|---|
-| Aplicación | **http://localhost:5173** |
-| API | http://localhost:8080 |
+|                           | URL                                   |
+| ------------------------- | ------------------------------------- |
+| Aplicación                | **http://localhost:5173**             |
+| API                       | http://localhost:8080                 |
 | Documentación interactiva | http://localhost:5173/swagger-ui.html |
 
 La primera construcción tarda unos minutos porque descarga las dependencias; las siguientes
@@ -37,7 +37,7 @@ navegador no necesita CORS y la imagen no queda atada a una URL fijada al compil
 
 ### Sin Docker, para desarrollar
 
-Requiere **Java 21** (el proyecto usa `record`, *pattern matching* para `instanceof` y bloques de
+Requiere **Java 21** (el proyecto usa `record`, _pattern matching_ para `instanceof` y bloques de
 texto), **Maven 3.9+** y **Node 20+**.
 
 ```bash
@@ -71,14 +71,14 @@ Todas las variables tienen valor por defecto; la aplicación arranca sin configu
 cp .env.example .env   # y ajuste lo que necesite
 ```
 
-| Variable | Por defecto | Para qué sirve |
-|---|---|---|
-| `SERVER_PORT` | `8080` | Puerto del backend |
-| `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | *(vacío)* | Si se informan, crea una cuenta con `ROLE_ADMIN` al arrancar |
-| `APP_JWT_SECRET` | *(vacío)* | Clave de firma. Sin ella se genera una aleatoria por ejecución y los tokens no sobreviven a un reinicio |
-| `APP_JWT_EXPIRATION` | `PT8H` | Vigencia del token |
-| `APP_SHIPPING_COST` | `4.99` | Cargo de envío de los pedidos a domicilio |
-| `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,5174,4173` | Orígenes permitidos |
+| Variable                                 | Por defecto                       | Para qué sirve                                                                                          |
+| ---------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `SERVER_PORT`                            | `8080`                            | Puerto del backend                                                                                      |
+| `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | _(vacío)_                         | Si se informan, crea una cuenta con `ROLE_ADMIN` al arrancar                                            |
+| `APP_JWT_SECRET`                         | _(vacío)_                         | Clave de firma. Sin ella se genera una aleatoria por ejecución y los tokens no sobreviven a un reinicio |
+| `APP_JWT_EXPIRATION`                     | `PT8H`                            | Vigencia del token                                                                                      |
+| `APP_SHIPPING_COST`                      | `4.99`                            | Cargo de envío de los pedidos a domicilio                                                               |
+| `APP_CORS_ALLOWED_ORIGINS`               | `http://localhost:5173,5174,4173` | Orígenes permitidos                                                                                     |
 
 **No hay cuentas preexistentes.** El primer usuario se crea desde `POST /api/auth/register` y
 recibe `ROLE_USER`, suficiente para comprar y consultar su historial. Para administrar el catálogo
@@ -97,7 +97,7 @@ npm test                             # Vitest + React Testing Library
 
 El build **falla si la cobertura baja del 80%** en instrucciones o ramas (`jacoco:check`), de modo
 que el umbral del enunciado queda verificado y no solo medido. Se excluyen del cómputo los DTO, las
-clases de configuración y la clase de arranque: medir *boilerplate* infla el porcentaje sin decir
+clases de configuración y la clase de arranque: medir _boilerplate_ infla el porcentaje sin decir
 nada sobre la lógica.
 
 Los tests de integración levantan un PostgreSQL real con **Testcontainers**, así que requieren
@@ -113,22 +113,22 @@ Base: `/api`. La documentación completa, con esquemas y ejemplos, está en Swag
 
 ### Autenticación
 
-| Método | Ruta | Acceso | Descripción |
-|---|---|---|---|
-| `POST` | `/auth/register` | Público | Registra una cuenta y devuelve el token |
-| `POST` | `/auth/login` | Público | Valida credenciales y devuelve el token |
-| `GET` | `/auth/me` | Autenticado | Usuario de la sesión actual |
+| Método | Ruta             | Acceso      | Descripción                             |
+| ------ | ---------------- | ----------- | --------------------------------------- |
+| `POST` | `/auth/register` | Público     | Registra una cuenta y devuelve el token |
+| `POST` | `/auth/login`    | Público     | Valida credenciales y devuelve el token |
+| `GET`  | `/auth/me`       | Autenticado | Usuario de la sesión actual             |
 
 ### Productos
 
-| Método | Ruta | Acceso | Descripción |
-|---|---|---|---|
-| `GET` | `/products` | Público | Listado paginado con filtros |
-| `GET` | `/products/{id}` | Público | Detalle |
-| `GET` | `/products/categories` | Público | Categorías existentes |
-| `POST` | `/products` | `ROLE_ADMIN` | Alta |
-| `PUT` | `/products/{id}` | `ROLE_ADMIN` | Modificación |
-| `DELETE` | `/products/{id}` | `ROLE_ADMIN` | Baja |
+| Método   | Ruta                   | Acceso       | Descripción                  |
+| -------- | ---------------------- | ------------ | ---------------------------- |
+| `GET`    | `/products`            | Público      | Listado paginado con filtros |
+| `GET`    | `/products/{id}`       | Público      | Detalle                      |
+| `GET`    | `/products/categories` | Público      | Categorías existentes        |
+| `POST`   | `/products`            | `ROLE_ADMIN` | Alta                         |
+| `PUT`    | `/products/{id}`       | `ROLE_ADMIN` | Modificación                 |
+| `DELETE` | `/products/{id}`       | `ROLE_ADMIN` | Baja                         |
 
 Filtros de `GET /products`, combinables entre sí: `name` (parcial, insensible a mayúsculas),
 `category`, `minPrice`, `maxPrice`, más `page`, `size` y `sort`.
@@ -139,11 +139,11 @@ GET /api/products?name=clean&category=books&minPrice=10&maxPrice=50&page=0&size=
 
 ### Pedidos
 
-| Método | Ruta | Acceso | Descripción |
-|---|---|---|---|
-| `POST` | `/orders` | Autenticado | Crea un pedido y descuenta stock |
-| `GET` | `/orders` | Autenticado | Historial propio, paginado |
-| `GET` | `/orders/{id}` | Autenticado | Detalle de un pedido propio |
+| Método | Ruta           | Acceso      | Descripción                      |
+| ------ | -------------- | ----------- | -------------------------------- |
+| `POST` | `/orders`      | Autenticado | Crea un pedido y descuenta stock |
+| `GET`  | `/orders`      | Autenticado | Historial propio, paginado       |
+| `GET`  | `/orders/{id}` | Autenticado | Detalle de un pedido propio      |
 
 El cuerpo es **polimórfico**: `deliveryType` elige la variante y los campos obligatorios.
 
@@ -174,13 +174,13 @@ sitio. `fieldErrors` solo viaja en los 400 de validación.
 }
 ```
 
-| Código | Cuándo |
-|---|---|
-| `400` | Validación, JSON malformado, `deliveryType` desconocido |
-| `401` | Sin token, token inválido o caducado, credenciales incorrectas |
-| `403` | Autenticado pero sin permisos, o recurso de otro usuario |
-| `404` | El recurso no existe |
-| `409` | Email ya registrado, stock insuficiente |
+| Código | Cuándo                                                         |
+| ------ | -------------------------------------------------------------- |
+| `400`  | Validación, JSON malformado, `deliveryType` desconocido        |
+| `401`  | Sin token, token inválido o caducado, credenciales incorrectas |
+| `403`  | Autenticado pero sin permisos, o recurso de otro usuario       |
+| `404`  | El recurso no existe                                           |
+| `409`  | Email ya registrado, stock insuficiente                        |
 
 ---
 
@@ -231,7 +231,7 @@ independientes, la alternativa de un método de repositorio por combinación ser
 ### Validación en los DTO, no en las entidades
 
 La entidad describe lo que acepta la base de datos; el DTO, lo que acepta la API. Separarlos evita
-que una migración o un *seed* queden sujetos a las reglas de un formulario.
+que una migración o un _seed_ queden sujetos a las reglas de un formulario.
 
 ### DTO polimórficos en la entrada, plano en la salida
 
@@ -248,7 +248,7 @@ producto sube de precio mañana, el historial debe seguir mostrando lo que el cl
 
 ### Seguridad
 
-- **El token lleva los roles como *claim***, así que autorizar no consulta la base de datos. El
+- **El token lleva los roles como _claim_**, así que autorizar no consulta la base de datos. El
   coste es que un cambio de rol no surte efecto hasta que el token caduca; con 8 horas de vigencia
   es asumible.
 - **Un token inválido no corta la petición en el filtro**, solo la deja sin autenticar. Así el
@@ -267,7 +267,7 @@ declara los valores, el campo propio de cada canal, su validación y el construc
 petición:
 
 ```js
-buildOrderPayload('SHIPPED', { deliveryValue: 'Calle 1', items })
+buildOrderPayload("SHIPPED", { deliveryValue: "Calle 1", items });
 // → { deliveryType: 'SHIPPED', shippingAddress: 'Calle 1', items: [...] }
 ```
 
@@ -293,7 +293,7 @@ repositorio.
 
 **`@DataJpaTest` no carga las clases `@Configuration` del proyecto.** Los tests de repositorio
 fallaban con `created_at` nulo contra una columna `not null`: la auditoría de Spring Data no se
-activaba porque `@EnableJpaAuditing` vive en una `@Configuration` que el *slice* no recoge. Se
+activaba porque `@EnableJpaAuditing` vive en una `@Configuration` que el _slice_ no recoge. Se
 resuelve con `@Import(JpaConfig.class)` en la clase base de esos tests. Los tests de `@SpringBootTest`
 no lo detectaban porque cargan el contexto completo.
 
@@ -317,16 +317,7 @@ pasaba en verde ejecutando solo los unitarios. Se añadió `maven-failsafe-plugi
 acumulando ambas suites en un único `exec`.
 
 ---
+
 Demo
 
-
 https://github.com/user-attachments/assets/dff57ffb-9b4c-40fb-a31b-22fdb5c91049
-
-
----
-## Pendiente
-
-Lo siguiente queda fuera de esta entrega por tiempo, no por decisión de diseño:
-
-- **Pantalla de administración del catálogo.** Los endpoints de alta, modificación y baja existen y
-  están probados, pero solo se usan desde Swagger: la aplicación web es la del comprador
