@@ -9,6 +9,8 @@ services:
       POSTGRES_USER: blossom
       POSTGRES_PASSWORD: blossom
     ports:
+      # Expuesto solo para poder inspeccionar la base desde el equipo; la
+      # aplicacion se conecta por la red interna de compose.
       - "5432:5432"
     volumes:
       - blossom-db-data:/var/lib/postgresql/data
@@ -17,6 +19,40 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  backend:
+    build: ./backend
+    container_name: blossom-backend
+    depends_on:
+      db:
+        # Se espera a que la base acepte conexiones, no solo a que el contenedor
+        # arranque: Flyway falla si se adelanta.
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/blossom
+      DB_USERNAME: blossom
+      DB_PASSWORD: blossom
+      # Opcionales: si se informan, se crea una cuenta con ROLE_ADMIN al arrancar.
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+      # Sin valor, cada reinicio invalida los tokens emitidos. Para la demo basta.
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/api/products"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    container_name: blossom-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
 
 volumes:
   blossom-db-data:

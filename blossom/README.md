@@ -9,19 +9,38 @@ gestión de catálogo, autenticación por JWT y pedidos con dos canales de entre
 
 ---
 
-## Requisitos
+## Ejecución
 
-- **Java 21** — el proyecto no compila con versiones anteriores (usa `record`, *pattern matching*
-  para `instanceof` y bloques de texto).
-- **Maven 3.9+**
-- **Docker** — solo para la base de datos; no hace falta instalar PostgreSQL.
+### Con Docker (recomendado)
 
-## Ejecución local
+Solo requiere Docker. No hace falta Java, Maven ni Node.
+
+```bash
+cd blossom
+docker compose up --build
+```
+
+| | URL |
+|---|---|
+| Aplicación | **http://localhost:5173** |
+| API | http://localhost:8080 |
+| Documentación interactiva | http://localhost:5173/swagger-ui.html |
+
+La primera construcción tarda unos minutos porque descarga las dependencias; las siguientes
+reutilizan la caché. Para parar y borrar también los datos: `docker compose down -v`.
+
+El frontend se sirve con nginx, que además hace de proxy del backend bajo el mismo origen: el
+navegador no necesita CORS y la imagen no queda atada a una URL fijada al compilar.
+
+### Sin Docker, para desarrollar
+
+Requiere **Java 21** (el proyecto usa `record`, *pattern matching* para `instanceof` y bloques de
+texto), **Maven 3.9+** y **Node 20+**.
 
 ```bash
 # 1. Base de datos
 cd blossom
-docker compose up -d
+docker compose up -d db
 
 # 2. Backend (una terminal)
 cd backend
@@ -33,11 +52,7 @@ npm install
 npm run dev
 ```
 
-| | URL |
-|---|---|
-| Aplicación | **http://localhost:5173** |
-| API | http://localhost:8080 |
-| Documentación interactiva | http://localhost:8080/swagger-ui.html |
+La aplicación queda en `http://localhost:5173` y la API en `http://localhost:8080`.
 
 Al arrancar, Flyway crea el esquema y siembra 15 productos de ejemplo en tres categorías. No hay
 cuentas: la primera se crea desde la propia aplicación.
@@ -304,8 +319,6 @@ acumulando ambas suites en un único `exec`.
 
 Lo siguiente queda fuera de esta entrega por tiempo, no por decisión de diseño:
 
-- **Dockerfile del backend y del frontend.** Hoy el compose solo levanta PostgreSQL; backend y
-  frontend se arrancan a mano.
 - **Pantalla de administración del catálogo.** Los endpoints de alta, modificación y baja existen y
   están probados, pero solo se usan desde Swagger: la aplicación web es la del comprador.
 - **Vídeo de demostración**, que se añadirá a este README.
