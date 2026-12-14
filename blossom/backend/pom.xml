@@ -115,11 +115,30 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
 
+      <!-- Los tests de integracion se llaman *IT y corren con failsafe en
+           `mvn verify`; surefire se queda con los unitarios (*Test). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
         <configuration>
+          <!-- Un unico exec acumulado: el agente hace append, asi el reporte cubre
+               unitarios (surefire) e integracion (failsafe) a la vez. -->
+          <destFile>${project.build.directory}/jacoco.exec</destFile>
+          <dataFile>${project.build.directory}/jacoco.exec</dataFile>
           <excludes>
             <exclude>com/blossom/BlossomApplication.class</exclude>
             <exclude>com/blossom/config/**</exclude>
@@ -130,6 +149,10 @@
           <execution>
             <id>prepare-agent</id>
             <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>prepare-agent-integration</id>
+            <goals><goal>prepare-agent-integration</goal></goals>
           </execution>
           <execution>
             <id>report</id>
