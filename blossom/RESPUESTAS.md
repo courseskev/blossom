@@ -1,7 +1,6 @@
 # Respuestas teóricas
 
-Las respuestas se apoyan en el código de este repositorio; donde aplica se indica el archivo
-concreto.
+_(English version: [ANSWERS.md](ANSWERS.md).)_
 
 ---
 
@@ -39,7 +38,7 @@ viene informado, y `Specification.allOf(...)` los compone.
 **El repositorio decide cómo se carga, el servicio no.** `findByUserIdOrderByCreatedAtDesc` lleva
 `@EntityGraph(attributePaths = {"items", "items.product"})`: sin él, pintar el historial dispararía
 una consulta por cada orden y otra por el producto de cada línea. Que esa decisión viva en el
-repositorio evita que el servicio tenga que saber de *fetch plans*.
+repositorio evita que el servicio tenga que saber de _fetch plans_.
 
 **Lo que no haría:** envolver Spring Data en una interfaz propia "por si cambiamos de ORM". Esa
 abstracción extra cuesta mantenimiento real a cambio de una migración que casi nunca ocurre, y
@@ -72,10 +71,6 @@ Casos en los que sí recurriría a Hibernate directamente:
 
 La contrapartida es que cada uso de API propietaria ata la aplicación a Hibernate. Es un precio
 razonable si resuelve un problema concreto, y un coste gratuito si se paga por costumbre.
-
-Un matiz que suele confundirse: **Spring Data JPA no es ninguna de las dos cosas.** Es una capa
-sobre JPA que genera repositorios; debajo sigue habiendo un `EntityManager` de JPA ejecutado por
-Hibernate.
 
 ---
 
@@ -138,7 +133,7 @@ ya hace. Escritos a la vez, encuentran errores reales.
 ### Reserva para integración
 
 El tiempo que no se planifica es el de los problemas de integración, y son los que de verdad
-consumen horas: un *slice* de test que no carga las clases de configuración del proyecto, un plugin
+consumen horas: un _slice_ de test que no carga las clases de configuración del proyecto, un plugin
 que no ejecuta las clases de integración y deja el build en verde sin haberlas corrido, recursos
 eliminados que sobreviven en `target/` hasta un `clean`, o clases de test que comparten contenedor y
 se pisan los datos entre sí. Ninguno es difícil por separado; juntos explican buena parte del

@@ -7,6 +7,9 @@ gestión de catálogo, autenticación por JWT y pedidos con dos canales de entre
 > backend (93% de cobertura de instrucciones, verificada por el build) y **43** en el frontend.
 > El apartado *Pendiente*, al final, detalla lo que queda fuera.
 
+> **Respuestas teóricas.** Las cuatro preguntas del enunciado están respondidas en
+> [RESPUESTAS.md](RESPUESTAS.md) (español) y [ANSWERS.md](ANSWERS.md) (inglés).
+
 ---
 
 ## Ejecución
