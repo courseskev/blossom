@@ -20,3 +20,6 @@ app:
   jwt:
     secret: clave-de-pruebas-hs256-con-mas-de-32-caracteres
     expiration: PT1H
+
+  orders:
+    shipping-cost: 5.00

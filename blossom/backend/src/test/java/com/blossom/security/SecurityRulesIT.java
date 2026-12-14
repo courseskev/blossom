@@ -3,6 +3,7 @@ package com.blossom.security;
 import com.blossom.AbstractIntegrationTest;
 import com.blossom.TestTokens;
 import com.blossom.model.Product;
+import com.blossom.repository.OrderRepository;
 import com.blossom.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,12 +44,17 @@ class SecurityRulesIT extends AbstractIntegrationTest {
     private ProductRepository productRepository;
 
     @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
     private TestTokens tokens;
 
     private Long productId;
 
     @BeforeEach
     void setUp() {
+        // Las ordenes van primero: order_items referencia products.
+        orderRepository.deleteAll();
         productRepository.deleteAll();
         productId = productRepository
                 .save(new Product("Existente", "d", "books", new BigDecimal("10.00"), 5))

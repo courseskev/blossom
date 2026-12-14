@@ -3,6 +3,7 @@ package com.blossom.controller;
 import com.blossom.AbstractIntegrationTest;
 import com.blossom.TestTokens;
 import com.blossom.model.Product;
+import com.blossom.repository.OrderRepository;
 import com.blossom.repository.ProductRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,12 +45,18 @@ class ProductControllerIT extends AbstractIntegrationTest {
     private ProductRepository productRepository;
 
     @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
     private TestTokens tokens;
 
     private Long cleanCodeId;
 
     @BeforeEach
     void setUp() {
+        // Las ordenes van primero: order_items referencia products, y las clases de
+        // test comparten el mismo contenedor de Postgres.
+        orderRepository.deleteAll();
         productRepository.deleteAll();
         List<Product> saved = productRepository.saveAll(List.of(
                 new Product("Clean Code", "desc", "books", new BigDecimal("40.00"), 5),

@@ -48,3 +48,8 @@ app:
     # las cuentas se crean por el registro, con el rol basico.
     email: ${APP_ADMIN_EMAIL:}
     password: ${APP_ADMIN_PASSWORD:}
+
+  orders:
+    # Cargo fijo de envio que se suma al total de las ordenes con entrega a
+    # domicilio. Las de retiro en tienda no lo llevan.
+    shipping-cost: ${APP_SHIPPING_COST:4.99}
